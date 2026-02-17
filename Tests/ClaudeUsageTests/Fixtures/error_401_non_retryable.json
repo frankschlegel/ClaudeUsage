@@ -1,0 +1,8 @@
+{
+  "type": "error",
+  "error": {
+    "type": "permission_error",
+    "message": "Token is valid but missing required OAuth scope."
+  },
+  "request_id": "req_non_retryable_401"
+}
