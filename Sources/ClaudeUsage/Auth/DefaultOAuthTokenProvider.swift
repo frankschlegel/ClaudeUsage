@@ -60,9 +60,15 @@ public struct DefaultOAuthTokenProvider: OAuthTokenProvider, Sendable {
     ///   - configDirectory: Claude config directory. If omitted, this provider uses
     ///     `CLAUDE_CONFIG_DIR` and then `~/.claude`.
     ///   - environment: Environment map used during discovery.
+    ///   - keychainBackend: Keychain reader backend strategy. Defaults to
+    ///     subprocess-first reads with `Security.framework` fallback. This
+    ///     default is chosen for CLI ergonomics on macOS, where direct framework
+    ///     reads from custom binaries can prompt for keychain access more often
+    ///     than `/usr/bin/security`-based reads in existing user setups.
     public init(
         configDirectory: String? = nil,
-        environment: [String: String] = ProcessInfo.processInfo.environment
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        keychainBackend: KeychainBackend = .securityCLIThenFramework
     ) {
         let home = NSHomeDirectory()
         self.init(
@@ -71,7 +77,7 @@ public struct DefaultOAuthTokenProvider: OAuthTokenProvider, Sendable {
             homeDirectory: home,
             currentUserName: NSUserName(),
             fileReader: FoundationTextFileReader(),
-            keychainReader: SecurityKeychainReader()
+            keychainReader: makeKeychainReader(backend: keychainBackend)
         )
     }
 
