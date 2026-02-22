@@ -115,10 +115,6 @@ Example output shape:
 
 ```json
 {
-  "thresholds": {
-    "critical": 5,
-    "warning": 20
-  },
   "windows": [
     {
       "available": true,
@@ -127,8 +123,7 @@ Example output shape:
       "remainingPercent": 75,
       "resetsAt": "2026-02-17T00:00:00Z",
       "status": "normal",
-      "usedPercent": 25,
-      "utilizationPercent": 25
+      "usedPercent": 25
     },
     {
       "available": true,
@@ -137,8 +132,7 @@ Example output shape:
       "remainingPercent": 89,
       "resetsAt": "2026-02-19T05:59:59Z",
       "status": "normal",
-      "usedPercent": 11,
-      "utilizationPercent": 11
+      "usedPercent": 11
     }
   ]
 }
@@ -146,14 +140,12 @@ Example output shape:
 
 JSON field notes:
 
-- `thresholds.warning` / `thresholds.critical`: effective thresholds used for status classification (after CLI option parsing).
 - `windows`: array in the same order as selected `--window` flags (or default order if omitted).
 - `windows[].id`: canonical window identifier (`five-hour`, `seven-day`, etc.).
 - `windows[].label`: compact label used by text/bar output (for example `5h`, `7d`).
 - `windows[].available`: `false` when the selected window is missing/null in the backend payload.
-- `windows[].utilizationPercent`: backend utilization rounded to a whole percent (nullable when unavailable).
-- `windows[].usedPercent`: same current usage percentage as an integration-friendly derived field (nullable when unavailable).
-- `windows[].remainingPercent`: `100 - utilizationPercent`, rounded and clamped, nullable when unavailable.
+- `windows[].usedPercent`: derived whole-number usage percentage (nullable when unavailable).
+- `windows[].remainingPercent`: `100 - usedPercent`, rounded and clamped, nullable when unavailable.
 - `windows[].status`: one of `normal`, `warning`, `critical`, `unavailable`.
 - `windows[].resetsAt`: reset timestamp as ISO8601 UTC string, or `null` if not available.
 
@@ -210,7 +202,8 @@ Why this approach works well:
 
 - The CLI handles token discovery and API retrieval.
 - Your status line stays in control of presentation (colors, bar style, reset text).
-- JSON output includes derived fields such as `usedPercent`, `remainingPercent`, `status`, labels, and thresholds.
+- JSON output includes derived fields such as `usedPercent`, `remainingPercent`, `status`, labels, and `resetsAt`.
+- Thresholds are not included in JSON; define them in your status line if you want local color/status behavior.
 
 This is generally the best choice for prompt/status integrations that already have custom rendering logic.
 

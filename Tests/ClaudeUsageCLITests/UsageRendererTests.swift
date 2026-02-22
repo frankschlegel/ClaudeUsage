@@ -206,18 +206,18 @@ final class UsageRendererTests: XCTestCase {
             try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any]
         )
 
-        let thresholds = try XCTUnwrap(payload["thresholds"] as? [String: Any])
-        XCTAssertEqual(thresholds["warning"] as? Double, 20)
-        XCTAssertEqual(thresholds["critical"] as? Double, 5)
-
         let windows = try XCTUnwrap(payload["windows"] as? [[String: Any]])
         XCTAssertEqual(windows.count, 2)
 
         XCTAssertEqual(windows[0]["id"] as? String, "five-hour")
+        XCTAssertEqual(windows[0]["label"] as? String, "5h")
+        XCTAssertEqual(windows[0]["available"] as? Bool, true)
+        XCTAssertEqual(windows[0]["usedPercent"] as? Int, 25)
         XCTAssertEqual(windows[0]["remainingPercent"] as? Int, 75)
         XCTAssertEqual(windows[0]["status"] as? String, "normal")
 
         XCTAssertEqual(windows[1]["id"] as? String, "seven-day-opus")
+        XCTAssertEqual(windows[1]["label"] as? String, "7d-op")
         XCTAssertEqual(windows[1]["available"] as? Bool, false)
         XCTAssertEqual(windows[1]["status"] as? String, "unavailable")
     }

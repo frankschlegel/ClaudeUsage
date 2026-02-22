@@ -75,13 +75,11 @@ struct UsageRenderer: Sendable {
 
     private func renderJSON(_ windows: [ProjectedWindow]) throws -> String {
         let payload = JSONSummary(
-            thresholds: JSONThresholds(warning: thresholds.warning, critical: thresholds.critical),
             windows: windows.map { window in
                 JSONWindow(
                     id: window.id.rawValue,
                     label: window.compactLabel,
                     available: window.available,
-                    utilizationPercent: window.utilizationPercent,
                     usedPercent: window.usedPercent,
                     remainingPercent: window.remainingPercent,
                     status: window.status.rawValue,
@@ -124,20 +122,13 @@ struct UsageRenderer: Sendable {
 }
 
 private struct JSONSummary: Encodable {
-    let thresholds: JSONThresholds
     let windows: [JSONWindow]
-}
-
-private struct JSONThresholds: Encodable {
-    let warning: Double
-    let critical: Double
 }
 
 private struct JSONWindow: Encodable {
     let id: String
     let label: String
     let available: Bool
-    let utilizationPercent: Int?
     let usedPercent: Int?
     let remainingPercent: Int?
     let status: String
